@@ -35,16 +35,31 @@
   const HC = (o) => ({ hc_mode: "active", demand: 0, control_type: "pid", supported_features: 401, min_temp: 5, max_temp: 30,
     target_temp_step: 0.5, preset_modes: PRESETS, preset_mode: "home", preset_end_preview: ENDS(), temperature_unit: "°C", ...o });
 
+  // 1.19.0: HC Thermostat's plain "why heating / why not" summary (HC gives it in Home Assistant's language)
+  const SUM = (key) => {
+    const T = {
+      en: { living: ["heating", "Heating", ["The house is below its target, so it heats in measured runs.",
+              "The target is 21.5 °C: the daytime home target.", "At 22:00 the target goes down to 19.5 °C."]],
+            terrace: ["cooling", "Cooling", ["The air conditioner cools.", "The target is 23 °C: set by hand – until 18:00."]] },
+      hu: { living: ["heating", "Fűt", ["A ház a cél alatt van, ezért adagolva fűt.",
+              "A cél 21,5 °C: nappali, otthoni cél.", "22:00-kor a cél 19,5 °C-ra csökken."]],
+            terrace: ["cooling", "Hűt", ["A klíma hűt.", "A cél 23 °C, kézzel állítva – 18:00-ig."]] },
+    };
+    const [state, headline, lines] = (T[lang] || T.en)[key];
+    return { summary_state: state, summary_headline: headline, summary_lines: lines, summary_note: null,
+             summary: `${headline}. ${lines.join(" ")}` };
+  };
+
   const START = () => ({
     "climate.living_room": { state: "heat", attributes: HC({ friendly_name: "Living room", hvac_modes: ["heat", "off"],
       current_temperature: 20.1, temperature: 21.5, hvac_action: "heating", heat_type: "gas_boiler", trv_heads: ["climate.bedroom_trv"],
-      leading_room: "Living room", current_humidity: 46 }) },
+      leading_room: "Living room", current_humidity: 46, ...SUM("living") }) },
     "climate.bedroom_trv": { state: "heat", attributes: { friendly_name: "Bedroom radiator", hvac_modes: ["heat", "off"],
       current_temperature: 18.6, temperature: 19.5, hvac_action: "heating", min_temp: 5, max_temp: 30, target_temp_step: 0.5,
       supported_features: 385 } },
     "climate.terrace_ac": { state: "cool", attributes: HC({ friendly_name: "Terrace AC", hvac_modes: ["heat", "cool", "off"],
       current_temperature: 24.6, temperature: 23, hvac_action: "cooling", heat_type: "air_conditioner", control_type: "ac",
-      supervision_switch: "switch.terrace_ac_pause", supervision_paused: false, trv_heads: null }) },
+      supervision_switch: "switch.terrace_ac_pause", supervision_paused: false, trv_heads: null, ...SUM("terrace") }) },
     "climate.study": { state: "heat", attributes: { friendly_name: "Study", hvac_modes: ["heat", "off"], current_temperature: 19.4,
       temperature: 20.5, hvac_action: "heating", min_temp: 7, max_temp: 35, target_temp_step: 0.5, supported_features: 401,
       preset_modes: ["none", "away", "eco", "comfort"], preset_mode: "none" } },
@@ -211,7 +226,12 @@
     return ["en", "hu", "de", "sr"].includes(two) ? two : "en";
   };
   const sel = document.getElementById("lang");
-  sel.addEventListener("change", () => { lang = sel.value; build(); });
+  sel.addEventListener("change", () => {
+    lang = sel.value;
+    for (const [id, k] of [["climate.living_room", "living"], ["climate.terrace_ac", "terrace"]])  // the summary follows HA's language
+      if (states[id]) states[id] = { ...states[id], attributes: { ...states[id].attributes, ...SUM(k) } };
+    build();
+  });
   document.getElementById("reset").addEventListener("click", () => { states = stamp(START()); exact = {}; build(); toast("Reset"); });
 
   // ---- start ----------------------------------------------------------------------------------------------------------
