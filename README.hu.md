@@ -230,6 +230,8 @@ Billentyűzet: Enter = SET / rögzítés, Esc = mégse, nyilak = lépés, Szók�
 
 ## A HC Thermostat része
 
+Hogyan kapcsolódik a tárcsa a HC Thermostathoz, a Rezsikövetőhöz és az Energia-ütemező Ház és rezsi kártyájához: [docs/KAPCSOLATOK.md](docs/KAPCSOLATOK.md), ábrával.
+
 A kártya a HC Thermostat integrációhoz készült (fűtésfelügyelet árnyék móddal), de nélküle is működik.
 
 ## Licenc

@@ -230,6 +230,8 @@ Keyboard: Enter = SET / save, Esc = cancel, arrows = step, Space = heating/cooli
 
 ## Part of HC Thermostat
 
+How the card fits together with HC Thermostat, Rezsikövető and the Energia-ütemező Ház és rezsi card: [docs/KAPCSOLATOK.md](docs/KAPCSOLATOK.md) (in Hungarian, with a diagram).
+
 The card was built for the HC Thermostat integration (heating supervision with shadow mode), but it does not need it.
 
 ## License
